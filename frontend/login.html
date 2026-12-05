@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CLOUDSTOCK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background: #0f172a;
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px; border-radius: 20px; width: 100%; max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .logo { text-align: center; margin-bottom: 30px; }
+        .logo h1 { color: #ffffff; font-size: 28px; font-weight: 700; }
+        .logo span { color: #38bdf8; }
+        .logo p { color: #94a3b8; font-size: 14px; margin-top: 5px; }
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; color: #cbd5e1; font-size: 13px; margin-bottom: 8px; font-weight: 500; }
+        .input-group input {
+            width: 100%; padding: 12px 15px 12px 40px;
+            background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px; color: #ffffff; font-size: 14px; outline: none;
+        }
+        .input-group input:focus { border-color: #38bdf8; }
+        .input-group i { position: absolute; left: 12px; top: 35px; color: #64748b; width: 18px; height: 18px; }
+        .btn-login {
+            width: 100%; padding: 12px; background: #2563eb; color: white;
+            border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+            cursor: pointer; margin-top: 10px;
+        }
+        .btn-login:hover { background: #1d4ed8; }
+        #error-msg { color: #ef4444; font-size: 13px; text-align: center; margin-top: 15px; display: none; }
+        
+        /* Style tambahan untuk link register */
+        .link-text { text-align: center; margin-top: 15px; font-size: 13px; color: #94a3b8; }
+        .link-text a { color: #38bdf8; text-decoration: none; font-weight: 500; }
+        .link-text a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>CLOUD<span>STOCK</span></h1>
+            <p>Cloud-Based Inventory Management</p>
+        </div>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Username</label>
+                <i data-lucide="user"></i>
+                <input type="text" id="username" placeholder="Masukkan username" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <i data-lucide="lock"></i>
+                <input type="password" id="password" placeholder="Masukkan password" required>
+            </div>
+            <button type="submit" class="btn-login" id="btn-submit">Masuk ke Sistem</button>
+            <div id="error-msg"></div>
+        </form>
+        
+        <!-- Tambahan Link Register -->
+        <div class="link-text">
+            Belum punya akun? <a href="register.html">Daftar di sini</a>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+        // URL API sudah diganti ke Railway
+        const API_URL = 'https://cloudstock-production-02a35364.up.railway.app/api';
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit');
+            const errorMsg = document.getElementById('error-msg');
+            
+            btn.innerText = 'Memproses...';
+            btn.disabled = true;
+            errorMsg.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Login gagal');
+
+                // Simpan token login
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                // Pindah ke dashboard
+                window.location.href = 'index.html';
+
+            } catch (err) {
+                errorMsg.innerText = err.message;
+                errorMsg.style.display = 'block';
+                btn.innerText = 'Masuk ke Sistem';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

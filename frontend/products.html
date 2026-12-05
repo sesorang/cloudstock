@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Produk - CLOUDSTOCK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .table-container { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden; margin-top: 20px; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+        .btn-primary { background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f8fafc; color: #64748b; font-weight: 600; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef9c3; color: #854d0e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .btn-action { background: transparent; border: none; cursor: pointer; padding: 5px; border-radius: 5px; color: #64748b; }
+        .btn-action:hover { background: #f1f5f9; color: #0f172a; }
+        
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: #fff; width: 100%; max-width: 500px; border-radius: 12px; padding: 25px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { color: #0f172a; }
+        .modal-close { background: none; border: none; cursor: pointer; font-size: 20px; color: #64748b; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: #1e293b; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; outline: none; }
+        .form-control:focus { border-color: #2563eb; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-secondary { background: #f1f5f9; color: #1e293b; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo"><h2>CLOUD<span>STOCK</span></h2></div>
+        <ul class="menu">
+            <li><a href="index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a></li>
+            <li class="active"><a href="products.html"><i data-lucide="package"></i> Produk</a></li>
+            <li><a href="categories.html"><i data-lucide="tags"></i> Kategori</a></li>
+            <li><a href="suppliers.html"><i data-lucide="truck"></i> Pemasok</a></li>
+            <li><a href="stock-in.html"><i data-lucide="arrow-down-circle"></i> Barang Masuk</a></li>
+            <li><a href="stock-out.html"><i data-lucide="arrow-up-circle"></i> Barang Keluar</a></li>
+            <li><a href="users.html"><i data-lucide="users"></i> Pengguna</a></li>
+        </ul>
+        <div class="logout-btn"><a href="#" id="logoutBtn"><i data-lucide="log-out"></i> Logout</a></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="text" id="searchInput" placeholder="Cari produk...">
+            </div>
+            <div class="profile">
+                <div class="notif"><i data-lucide="bell"></i></div>
+                <div class="user-info">
+                    <span id="user-name">...</span>
+                    <span class="role" id="user-role">...</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="page-title">
+                <h1>Manajemen Produk</h1>
+                <p>Kelola semua data produk inventaris Anda di sini.</p>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3 style="color: #0f172a;">Daftar Produk</h3>
+                    <button class="btn-primary" onclick="openModal()">
+                        <i data-lucide="plus" style="width: 16px;"></i> Tambah Produk
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama Produk</th>
+                                <th>Kategori</th>
+                                <th>Stok</th>
+                                <th>Harga Jual</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <tr><td colspan="6" style="text-align: center;">Memuat data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Tambah Produk</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="product-id">
+                <div class="form-group">
+                    <label>Kode Produk</label>
+                    <input type="text" id="product-code" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Nama Produk</label>
+                    <input type="text" id="product-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="product-category" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Harga Jual (Rp)</label>
+                    <input type="number" id="product-price" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Stok Awal</label>
+                    <input type="number" id="product-stock" class="form-control" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/products.js"></script>
+</body>
+</html>
