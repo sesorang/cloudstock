@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://cloudstock-production-02a35364.up.railway.app/api';
+const API_BASE_URL = 'https://worthy-ambition-production-66cff156.up.railway.app/api';
 
 // Fungsi untuk mengambil token dari localStorage
 const getToken = () => localStorage.getItem('token');
